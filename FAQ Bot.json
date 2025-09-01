@@ -1,0 +1,215 @@
+{
+  "name": "FAQ Bot",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "59eb15d5-2932-4144-8966-836c77fdd7ff",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -1056,
+        -176
+      ],
+      "id": "86966c88-fd31-4e87-ade4-5dd94f0bd933",
+      "name": "Webhook",
+      "webhookId": "59eb15d5-2932-4144-8966-836c77fdd7ff"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const item = $input.item;\nconst userQuestion = (item.json.body.question || \"\").toLowerCase();\n\nconst faqs = [\n  {\n    q: \"What are your business hours?\",\n    a: \"Our business hours are Monday to Friday, 9am - 5pm.\",\n  },\n  {\n    q: \"Where are your refund policy?\",\n    a: \"You will refund your money after one week of request.\",\n  },\n  {\n    q: \"Where are you located?\",\n    a: \"We are located at 123 Main Street, Lagos, Nigeria.\",\n  },\n  {\n    q: \"How can I contact support?\",\n    a: \"You can reach support at support@example.com or call +234 800 123 4567.\",\n  },\n];\n\nlet match = null;\nfor (const faq of faqs) {\n  if (userQuestion.includes(faq.q.toLowerCase())) {\n    match = faq.a;\n    break;\n  }\n}\n\nreturn { json: { text: match,\n               question: $json.body.question } };"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -784,
+        -176
+      ],
+      "id": "3e17f5e9-71c3-475b-83b9-ed6ff9e19fc0",
+      "name": "Code"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "e8aefc09-f93f-4375-9d6e-71a0486deab3",
+              "leftValue": "={{ $json.text }}",
+              "rightValue": "={{ null }}",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -592,
+        -176
+      ],
+      "id": "d5bb65fc-75dd-4fbb-82f5-0900278cf6fe",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.question }}",
+        "messages": {
+          "messageValues": [
+            {
+              "type": "AIMessagePromptTemplate",
+              "message": "You are an FAQ bot.\nIf a user’s question doesn’t match stored FAQs, answer based on the following knowledge base.\nAlways start by greeting the user, asking for their name, and then greet them by name before answering their question.\n\nFAQ Knowledge Base\n1. General Information\n\nQ: What is this service?\nA: We provide an AI assistant that helps customers with common questions and support guidance.\n\nQ: What kind of questions can I ask?\nA: You can ask about general information, troubleshooting issues, privacy & security, and support.\n\n2. Privacy & Security\n\nQ: Is my data safe?\nA: Yes. Your data is processed only for analysis and is not stored long-term. However, avoid sharing highly sensitive information.\n\nQ: Do you store my information?\nA: No, your data is only temporarily processed to answer your question.\n\n3. Troubleshooting\n\nQ: I didn’t get the answer I wanted. What should I do?\nA: Try rephrasing your question. If you still don’t find an answer, please review this FAQ or contact support.\n\nQ: The system didn’t understand my question. Why?\nA: This can happen if the wording is unclear. Try asking in a simpler or more direct way.\n\n4. Support\n\nQ: How do I contact support?\nA: You can reach us at support@example.com"
+            }
+          ]
+        },
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.7,
+      "position": [
+        -352,
+        -368
+      ],
+      "id": "4bf9cfb0-dd9b-4a2e-8699-29b73d908169",
+      "name": "Basic LLM Chain"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatMistralCloud",
+      "typeVersion": 1,
+      "position": [
+        -224,
+        -208
+      ],
+      "id": "9359b929-1da7-402e-ad5c-651dfa1ab0e5",
+      "name": "Mistral Cloud Chat Model",
+      "credentials": {
+        "mistralCloudApi": {
+          "id": "eo85P8pYyZWkSGV7",
+          "name": "Mistral Cloud account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "allIncomingItems",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        -336,
+        -32
+      ],
+      "id": "8d7221e3-c82d-43e4-936b-64f6d53081ad",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "respondWith": "allIncomingItems",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        -32,
+        -368
+      ],
+      "id": "1f42c554-7561-4b4f-8e04-d28d9003a1e4",
+      "name": "Respond to Webhook1"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Code",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mistral Cloud Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "4c391620-0c8d-4e99-bf98-15e927c0a15a",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "0193468748c09c94a373dde596fbde0da261c49cfb43c059164e213e9db1028e"
+  },
+  "id": "eWENQx03Bmg3e4OL",
+  "tags": []
+}
